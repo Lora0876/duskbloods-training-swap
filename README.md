@@ -4,7 +4,7 @@
 > 把「旅程 / 庭院回忆」里的三个训练靶（墓地稻草人、信徒、巨人信徒）换成任意敌人、Boss 或眷属。
 
 <p align="center">
-  <b>1.4</b> · Windows · Python 3.10+ · 中英双语界面
+  <b>1.5</b> · Windows · Python 3.10+ · 中英双语界面
 </p>
 
 <p align="center">

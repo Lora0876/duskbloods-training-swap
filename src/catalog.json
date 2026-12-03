@@ -26,7 +26,7 @@
    {
     "name": "常服火把",
     "params": {
-     "a": "0x1312d0a",
+     "a": "0x1312d00",
      "b": "0x1312d0a",
      "d": "0x904"
     },
@@ -35,7 +35,7 @@
    {
     "name": "常服火把铃铛",
     "params": {
-     "a": "0x1312d0b",
+     "a": "0x1312d00",
      "b": "0x1312d0b",
      "d": "0x904"
     },
@@ -53,7 +53,7 @@
    {
     "name": "常服",
     "params": {
-     "a": "0x1312d6e",
+     "a": "0x1312d00",
      "b": "0x1312d6e",
      "d": "0x904"
     },
@@ -76,8 +76,83 @@
      "d": "0x904"
     },
     "name_en": "Plain garb, one torch"
+   },
+   {
+    "name": "红眼·白袍火把",
+    "name_en": "Elite 白袍火把",
+    "params": {
+     "a": "0x1315028",
+     "b": "0x13130e8",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼·白袍火把铃铛",
+    "name_en": "Elite 白袍火把铃铛",
+    "params": {
+     "a": "0x1315028",
+     "b": "0x13130e9",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼·常服火把",
+    "name_en": "Elite 常服火把",
+    "params": {
+     "a": "0x1315028",
+     "b": "0x13130f2",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼·常服火把铃铛",
+    "name_en": "Elite 常服火把铃铛",
+    "params": {
+     "a": "0x1315028",
+     "b": "0x13130f3",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼·白袍",
+    "name_en": "Elite 白袍",
+    "params": {
+     "a": "0x131508c",
+     "b": "0x131314c",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼·常服",
+    "name_en": "Elite 常服",
+    "params": {
+     "a": "0x131508c",
+     "b": "0x1313156",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼·白袍单火把",
+    "name_en": "Elite 白袍单火把",
+    "params": {
+     "a": "0x131508c",
+     "b": "0x13131b0",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼·常服单火把",
+    "name_en": "Elite 常服单火把",
+    "params": {
+     "a": "0x131508c",
+     "b": "0x13131b1",
+     "d": "0x904"
+    }
    }
-  ]
+  ],
+  "internal": "Nie",
+  "cn_internal": "贄（にえ）【活祭】",
+  "parts": "铃、身体、烛台、头发、步枪、霰弹枪、火把、武器_砍刀"
  },
  {
   "model": "c2010",
@@ -95,13 +170,13 @@
     "name_en": "White robe"
    },
    {
-    "name": "红眼",
+    "name": "发狂",
     "params": {
      "a": "0x132b404",
      "b": "0x132b404",
      "d": "0x904"
     },
-    "name_en": "Red eyes"
+    "name_en": "Enraged"
    },
    {
     "name": "大炮",
@@ -113,17 +188,17 @@
     "name_en": "Cannon"
    },
    {
-    "name": "红眼大炮",
+    "name": "大炮·强化",
     "params": {
-     "a": "0x132b850",
+     "a": "0x132b3a0",
      "b": "0x132b850",
      "d": "0x904"
     },
-    "note": "有模型但不会动（待查）",
-    "name_en": "Red eyes + cannon"
+    "note": "think 原为不存在的 20101200/20105009，已修正为 20100000",
+    "name_en": "Cannon (reinforced)"
    },
    {
-    "name": "血量更低",
+    "name": "训练场巨人（有数值）",
     "params": {
      "a": "0x132c728",
      "b": "0x132c728",
@@ -132,38 +207,97 @@
     "name_en": "Lower HP"
    },
    {
-    "name": "无变化",
+    "name": "训练场巨人（默认）",
     "params": {
-     "a": "0x132c731",
+     "a": "0x132b3a0",
      "b": "0x132c731",
      "d": "0x904"
     },
-    "note": "无变化/不动（待查）",
+    "note": "think 原为不存在的 20101200/20105009，已修正为 20100000",
     "name_en": "Unchanged"
+   },
+   {
+    "name": "白袍·强化",
+    "name_en": "White Robe (reinforced)",
+    "params": {
+     "a": "0x132b3a0",
+     "b": "0x132b788",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "发狂·强化",
+    "name_en": "Enraged (reinforced)",
+    "params": {
+     "a": "0x132b3a0",
+     "b": "0x132b7ec",
+     "d": "0x904"
+    }
    }
-  ]
+  ],
+  "internal": "OoNie",
+  "cn_internal": "大贄（おおにえ）【巨型活祭】",
+  "parts": "身体、炮、炮弹、布料、头发"
  },
  {
   "model": "c2040",
   "name": "黑豹",
   "name_en": "Dark Leopard",
-  "params": {
-   "a": "0x1374780",
-   "b": "0x1375ef0",
-   "d": "0xffffffff"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "Jaguar",
+  "cn_internal": "美洲豹",
+  "parts": "身体、毛皮、毛皮_壳、毛皮_壳_白、白色身体、白色毛皮",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Default",
+    "params": {
+     "a": "0x1374780",
+     "b": "0x1374780",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "黑豹（红眼）",
+    "params": {
+     "a": "0x1376aa8",
+     "b": "0x1374b68",
+     "d": "0x904"
+    },
+    "name_en": "黑豹（红眼）",
+    "elite": true
+   }
+  ]
  },
  {
   "model": "c2050",
   "name": "章鱼",
   "name_en": "Octopus",
-  "params": {
-   "a": "0x138ce20",
-   "b": "0x138ce21",
-   "d": "0x904"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "DarkChild",
+  "cn_internal": "暗黑之子",
+  "parts": "身体、身体触手",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Default",
+    "params": {
+     "a": "0x138ce20",
+     "b": "0x138ce20",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "章鱼（红眼）",
+    "name_en": "Darkchild (elite)",
+    "params": {
+     "a": "0x138f148",
+     "b": "0x138d208",
+     "d": "0x904"
+    },
+    "elite": true
+   }
+  ]
  },
  {
   "model": "c2070",
@@ -172,7 +306,7 @@
   "kind": "enemy",
   "variants": [
    {
-    "name": "兽化者",
+    "name": "兽化者（普通）",
     "params": {
      "a": "0x13bdb60",
      "b": "0x13bdb60",
@@ -183,50 +317,127 @@
    {
     "name": "兽化者（毒）",
     "params": {
-     "a": "0x13bdbc4",
+     "a": "0x13bdb60",
      "b": "0x13bdbc4",
      "d": "0xffffffff"
     },
     "name_en": "Beastridden (poison)"
+   },
+   {
+    "name": "兽化者（红眼）",
+    "params": {
+     "a": "0x13bfe88",
+     "b": "0x13bdf48",
+     "d": "0x904"
+    },
+    "name_en": "兽化者（红眼）",
+    "elite": true
+   },
+   {
+    "name": "红眼·兽化者（毒）",
+    "name_en": "Elite 兽化者（毒）",
+    "params": {
+     "a": "0x13bfe89",
+     "b": "0x13bdfac",
+     "d": "0x904"
+    }
    }
-  ]
+  ],
+  "internal": "NightKingGenus",
+  "cn_internal": "夜王下属",
+  "parts": "身体、毒身体、毛皮"
  },
  {
   "model": "c2071",
   "name": "巨人兽化者",
   "name_en": "Giant Beastridden",
-  "params": {
-   "a": "0x13c0270",
-   "b": "0x13c0270",
-   "d": "0xffffffff"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "NightKingGenus_Big",
+  "cn_internal": "大型夜王下属",
+  "parts": "身体、毛皮",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Default",
+    "params": {
+     "a": "0x13c0270",
+     "b": "0x13c0270",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "巨型兽化者（红眼）",
+    "params": {
+     "a": "0x13c2598",
+     "b": "0x13c0658",
+     "d": "0x904"
+    },
+    "name_en": "巨型兽化者（红眼）",
+    "elite": true
+   }
+  ]
  },
  {
   "model": "c2080",
   "name": "沼泽贵妇",
   "name_en": "Lady of the Bog",
-  "params": {
-   "a": "0x13d6232",
-   "b": "0x13d6200",
-   "d": "0x904"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "ManEatingToad",
+  "cn_internal": "食人蟾蜍",
+  "parts": "青蛙、青蛙_首领",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x13d6200",
+     "b": "0x13d6200",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼",
+    "name_en": "Elite 普通",
+    "params": {
+     "a": "0x13d8528",
+     "b": "0x13d65e8",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c2081",
   "name": "沼泽贵妇：拉娜",
   "name_en": "Rana, Lady of the Bog",
-  "params": {
-   "a": "0x13d8942",
-   "b": "0x13d8910",
-   "d": "0xffffffff"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "ManEatingToad_Albino",
+  "cn_internal": "白化食人蟾蜍",
+  "parts": "青蛙、青蛙_首领、毛皮",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x13d8910",
+     "b": "0x13d8910",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼",
+    "name_en": "Elite 普通",
+    "params": {
+     "a": "0x13dac38",
+     "b": "0x13d8cf8",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c2100",
-  "name": "米尔修萨骑兵·剑/薙刀",
+  "name": "米尔修萨骑兵（剑/薙刀）",
   "kind": "enemy",
   "variants": [
    {
@@ -246,24 +457,63 @@
      "d": "0xffffffff"
     },
     "name_en": "Milhüsa Cavalry (naginata)"
+   },
+   {
+    "name": "红眼·米尔修萨骑兵（剑）",
+    "name_en": "Elite 米尔修萨骑兵（剑）",
+    "params": {
+     "a": "0x1409268",
+     "b": "0x1407328",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼·米尔修萨骑兵（薙刀）",
+    "name_en": "Elite 米尔修萨骑兵（薙刀）",
+    "params": {
+     "a": "0x14092cc",
+     "b": "0x140738c",
+     "d": "0x904"
+    }
    }
   ],
-  "name_en": "Milhüsa Cavalry"
+  "name_en": "Milhüsa Cavalry",
+  "internal": "TrueAncestorKnight_Blood",
+  "cn_internal": "纯正始祖骑士_血",
+  "parts": "身体、头发、骑士长戟、骑士刺剑"
  },
  {
   "model": "c2101",
-  "name": "米尔修萨骑兵·薙刀",
+  "name": "米尔修萨骑兵·暗（薙刀）",
   "name_en": "Milhüsa Cavalry (II)",
-  "params": {
-   "a": "0x1409650",
-   "b": "0x1409650",
-   "d": "0x904"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "TrueAncestorKnight_Sun",
+  "cn_internal": "纯正始祖骑士_太阳",
+  "parts": "身体、水晶、头发、骑士长戟",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x1409650",
+     "b": "0x1409650",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼",
+    "name_en": "Elite 普通",
+    "params": {
+     "a": "0x140b978",
+     "b": "0x1409a38",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c2103",
-  "name": "米尔修萨骑兵·魔术/暗黑",
+  "name": "米尔修萨女骑兵（魔术/暗黑）",
   "kind": "enemy",
   "variants": [
    {
@@ -283,42 +533,120 @@
      "d": "0xffffffff"
     },
     "name_en": "Dark"
+   },
+   {
+    "name": "红眼·魔术师",
+    "name_en": "Elite 魔术师",
+    "params": {
+     "a": "0x1410798",
+     "b": "0x140e858",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼·暗黑",
+    "name_en": "Elite 暗黑",
+    "params": {
+     "a": "0x1410798",
+     "b": "0x1409a38",
+     "d": "0x904"
+    }
    }
   ],
-  "name_en": "Milhüsa Cavalry (III)"
+  "name_en": "Milhüsa Cavalry (III)",
+  "internal": "TrueAncestorKnight_Flame",
+  "cn_internal": "纯正始祖骑士_火焰",
+  "parts": "身体、披风、触媒、头发、骑士长戟、骑士刺剑"
  },
  {
   "model": "c2110",
   "name": "狗",
   "name_en": "Hound",
-  "params": {
-   "a": "0x141f5e0",
-   "b": "0x141f5e0",
-   "d": "0x904"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "WildDog",
+  "cn_internal": "野狗",
+  "parts": "身体",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Default",
+    "params": {
+     "a": "0x141f5e0",
+     "b": "0x141f5e0",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "狗（红眼）",
+    "name_en": "Dog (elite)",
+    "params": {
+     "a": "0x1421908",
+     "b": "0x141f9c8",
+     "d": "0x904"
+    },
+    "elite": true
+   }
+  ]
  },
  {
   "model": "c2120",
   "name": "大老鼠",
   "name_en": "Rat",
-  "params": {
-   "a": "0x1437c80",
-   "b": "0x1437c80",
-   "d": "0xffffffff"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "Rat",
+  "cn_internal": "鼠",
+  "parts": "身体、毛皮",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Default",
+    "params": {
+     "a": "0x1437c80",
+     "b": "0x1437c80",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "大老鼠（红眼）",
+    "name_en": "Rat (elite)",
+    "params": {
+     "a": "0x1439fa8",
+     "b": "0x1438068",
+     "d": "0x904"
+    },
+    "elite": true
+   }
+  ]
  },
  {
   "model": "c2121",
   "name": "毒老鼠",
   "name_en": "Poison Rat",
-  "params": {
-   "a": "0x143a390",
-   "b": "0x143a390",
-   "d": "0xffffffff"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "Poison_Rat",
+  "cn_internal": "毒鼠",
+  "parts": "身体、毛皮",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Default",
+    "params": {
+     "a": "0x143a390",
+     "b": "0x143a390",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "毒老鼠（红眼）",
+    "name_en": "Poison Rat (elite)",
+    "params": {
+     "a": "0x143c6b8",
+     "b": "0x143a778",
+     "d": "0x904"
+    },
+    "elite": true
+   }
+  ]
  },
  {
   "model": "c2130",
@@ -327,7 +655,7 @@
   "kind": "enemy",
   "variants": [
    {
-    "name": "正常",
+    "name": "普通",
     "params": {
      "a": "0x1450320",
      "b": "0x1450320",
@@ -336,38 +664,68 @@
     "name_en": "Normal"
    },
    {
-    "name": "不动",
+    "name": "变体（21300001）",
     "params": {
-     "a": "0x1450321",
+     "a": "0x1450320",
      "b": "0x1450321",
      "d": "0x904"
     },
     "note": "不动（待查）",
     "name_en": "Stationary"
    }
-  ]
+  ],
+  "internal": "RedCap",
+  "cn_internal": "红帽",
+  "parts": "身体、水晶、毛皮"
  },
  {
   "model": "c2140",
   "name": "狂血鬼",
   "name_en": "Vampyr",
-  "params": {
-   "a": "0x14689c0",
-   "b": "0x14689c0",
-   "d": "0x904"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "MadVamp / BloodDemon",
+  "cn_internal": "疯狂吸血鬼 / 血之恶魔",
+  "parts": "身体、爪、翅膀、翅膀_毛细血管",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x14689c0",
+     "b": "0x14689c0",
+     "d": "0x904"
+    }
+   },
+   {
+    "name": "红眼",
+    "name_en": "Elite 普通",
+    "params": {
+     "a": "0x146ace8",
+     "b": "0x1468da8",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c2210",
   "name": "稻草人",
   "name_en": "Graveyard Scarecrow",
-  "params": {
-   "a": "0x1513820",
-   "b": "0x1513820",
-   "d": "0xffffffff"
-  },
-  "kind": "enemy"
+  "kind": "enemy",
+  "internal": "GraveKeeper_Scarecrow",
+  "cn_internal": "守墓稻草人",
+  "parts": "身体、布料",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x1513820",
+     "b": "0x1513820",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c6000",
@@ -376,24 +734,49 @@
   "kind": "enemy",
   "variants": [
    {
-    "name": "尼柯（镰刀）",
+    "name": "尼柯（镰刀·普通）",
     "params": {
-     "a": "0x3938700",
+     "a": "0x3938732",
      "b": "0x3938700",
      "d": "0x904"
     },
-    "name_en": "Nikke (sickle)"
+    "name_en": "尼柯（镰刀·普通）",
+    "elite": false
    },
    {
-    "name": "尼柯（车轮）",
+    "name": "尼柯（车轮·普通）",
     "params": {
-     "a": "0x3938764",
+     "a": "0x3938796",
      "b": "0x3938764",
      "d": "0x904"
     },
-    "name_en": "Nikke (wheel)"
+    "name_en": "尼柯（车轮·普通）",
+    "elite": false
+   },
+   {
+    "name": "尼柯（镰刀·红眼）",
+    "params": {
+     "a": "0x393aa28",
+     "b": "0x3938ae8",
+     "d": "0x904"
+    },
+    "name_en": "尼柯（镰刀·红眼）",
+    "elite": true
+   },
+   {
+    "name": "尼柯（车轮·红眼）",
+    "params": {
+     "a": "0x393aa8c",
+     "b": "0x3938b4c",
+     "d": "0x904"
+    },
+    "name_en": "尼柯（车轮·红眼）",
+    "elite": true
    }
-  ]
+  ],
+  "internal": "Nike_Scythe / Nike_WheelSpear",
+  "cn_internal": "尼柯_镰刀 / 尼柯_轮矛",
+  "parts": "身体、羽毛、红色球体、武器、武器_发光"
  },
  {
   "model": "c8010",
@@ -405,94 +788,193 @@
    "d": "0xffffffff"
   },
   "kind": "enemy",
-  "note": "网测无自身参数行，借用 c2120 大老鼠"
+  "note": "网测无自身参数行，借用 c2120 大老鼠",
+  "internal": "黒翼(Black Wing)",
+  "cn_internal": "黑翼",
+  "parts": "身体、耳环、眼睛、羽毛、毛皮、花纹、壳、壳_02",
+  "variants": []
  },
  {
   "model": "c6010",
   "name": "魔术师阿维斯塔",
   "name_en": "Thaumaturge Avester",
-  "params": {
-   "a": "0x3950da0",
-   "b": "0x3950da0",
-   "d": "0x904"
-  },
-  "kind": "companion"
+  "kind": "companion",
+  "internal": "Avester",
+  "cn_internal": "阿维斯塔",
+  "parts": "身体、外套、眼睛、布料、脸、头发",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x3950da0",
+     "b": "0x3950da0",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c6020",
   "name": "枪手碧翠丝",
   "name_en": "Gunslinger Beatrice",
-  "params": {
-   "a": "0x3969440",
-   "b": "0x3969440",
-   "d": "0x904"
-  },
-  "kind": "companion"
+  "kind": "companion",
+  "internal": "Gunner / Violet",
+  "cn_internal": "枪手 / 紫罗兰",
+  "parts": "身体、眼睛、布料、布料、枪、头发、华丽、华丽布料",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x3969440",
+     "b": "0x3969440",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c6030",
   "name": "男歌手",
   "name_en": "Baritone",
-  "params": {
-   "a": "0x3981ae0",
-   "b": "0x3981ae0",
-   "d": "0x904"
-  },
-  "kind": "companion"
+  "kind": "companion",
+  "internal": "GiantPrisoner",
+  "cn_internal": "巨人囚犯",
+  "parts": "身体、布料、毛皮、头发、金属",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x3981ae0",
+     "b": "0x3981ae0",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c6040",
   "name": "不死之身马洛",
   "name_en": "Undead Marlowe",
-  "params": {
-   "a": "0x399a180",
-   "b": "0x399a180",
-   "d": "0x904"
-  },
-  "kind": "companion"
+  "kind": "companion",
+  "internal": "Marlowe",
+  "cn_internal": "马洛",
+  "parts": "身体、瓶子、眼睛、布料、头发、刀、皮革",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x399a180",
+     "b": "0x399a180",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c6070",
   "name": "柊之姐妹：尼雅",
   "name_en": "Nia, Sister of the Briar",
-  "params": {
-   "a": "0x39e3560",
-   "b": "0x39e3560",
-   "d": "0x904"
-  },
-  "kind": "companion"
+  "kind": "companion",
+  "internal": "GirlFencer / GirlSwordman",
+  "cn_internal": "少女击剑手 / 少女剑士",
+  "parts": "身体、眼睛、布料、头发、皮革、武器",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x39e3560",
+     "b": "0x39e3560",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c6090",
   "name": "昏君瓦伦提乌斯",
   "name_en": "Valentius the Unwise",
-  "params": {
-   "a": "0x3a142a0",
-   "b": "0x3a142a0",
-   "d": "0x904"
-  },
-  "kind": "companion"
+  "kind": "companion",
+  "internal": "Valentius",
+  "cn_internal": "瓦伦提乌斯",
+  "parts": "身体、眼睛、睫毛、脸_SSS、头发、披风、SSS、鞭",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x3a142a0",
+     "b": "0x3a142a0",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c6100",
   "name": "莫斯的黑狼",
   "name_en": "Black Wulf of Mors",
-  "params": {
-   "a": "0x3a2c940",
-   "b": "0x3a2c940",
-   "d": "0x904"
-  },
-  "kind": "companion"
+  "kind": "companion",
+  "internal": "WolfChild / OldWolfsChild",
+  "cn_internal": "狼孩 / 老狼之子",
+  "parts": "身体、毛皮、毛皮_抖动、银色、银色毛皮、银色毛皮_抖动",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x3a2c940",
+     "b": "0x3a2c940",
+     "d": "0x904"
+    }
+   }
+  ]
  },
  {
   "model": "c6130",
   "name": "加戈伊尔",
   "name_en": "Gargoyle",
-  "params": {
-   "a": "0x3a75d20",
-   "b": "0x3a75d20",
-   "d": "0x904"
-  },
-  "kind": "companion"
+  "kind": "companion",
+  "internal": "Gargoyle",
+  "cn_internal": "加戈伊尔",
+  "parts": "身体、眼睛、睫毛、头发、皮肤、蛇",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0x3a75d20",
+     "b": "0x3a75d20",
+     "d": "0x904"
+    }
+   }
+  ]
+ },
+ {
+  "model": "c1510",
+  "name": "飞艇（实验）",
+  "name_en": "飛行船 (experimental)",
+  "kind": "enemy",
+  "internal": "飛行船 / Blimp",
+  "cn_internal": "飞艇",
+  "parts": "身体",
+  "verified": true,
+  "note_cn": "2026-12-03 实测：庭院可正常召唤（静止载具模型）",
+  "note_en": "verified 2026-12-03: spawns fine in courtyard (static vehicle; attacks unverified)",
+  "variants": [
+   {
+    "name": "普通",
+    "name_en": "Normal",
+    "params": {
+     "a": "0xe66860",
+     "b": "0xe66860",
+     "d": "0x904"
+    }
+   }
+  ]
  }
 ]

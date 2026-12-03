@@ -20,7 +20,14 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 APP_TITLE = '黄昏血族 · 训练场换怪工具'
-TOOL_VERSION = '1.4'
+TOOL_VERSION = '1.5'
+
+# 「三位信徒」分位选择用到的模型表槽位：
+#   1 = c2000（原信徒槽）、3 = c2020（空槽，引用数 0）、4 = c2030（空槽，引用数 0）
+# 0 = c1000（隐形假人，用来"这一位不出怪"）
+ADHERENT_SLOTS = (1, 3, 4)
+ADHERENT_EMPTY_SLOT = 0
+ADHERENT_EMPTY_PARAMS = ('0x208000', '0x208000')   # c1000 假人的 think/npc
 
 # 取自 campaign.theduskbloods.jp 网络测试导览的官方配色
 BG = '#0f0b0b'
@@ -38,7 +45,6 @@ ERR = '#f65f5f'
 TEXTS = {
     'zh': {
         'title': '训练场换怪',
-        'sub': '把训练标靶换成任意敌人或眷属',
         'search': '搜索',
         'search_hint': '模型号或名字',
         'rows': ['墓地稻草人', '信徒（三位）', '巨人信徒'],
@@ -94,7 +100,6 @@ TEXTS = {
     },
     'en': {
         'title': 'Training Ground Swap',
-        'sub': 'Replace the courtyard training targets with any enemy or Kin',
         'search': 'Search',
         'search_hint': 'model id or name',
         'rows': ['Graveyard Scarecrow', 'Adherent (three)', 'Giant adherent'],
@@ -366,7 +371,6 @@ class App:
         self.lang = 'en' if self.lang == 'zh' else 'zh'
         self.lang_btn.configure(text=self.t('lang_btn'))
         self.w_title.configure(text=self.t('title'))
-        self.w_sub.configure(text=self.t('sub'))
         self.w_search_lbl.configure(text=self.t('search'))
         self.w_search_hint.configure(text=self.t('search_hint'))
         for lbl, key in zip(self.w_row_labels, (0, 1, 2)):
@@ -391,6 +395,10 @@ class App:
             self.b_logs.configure(text=self._t('运行日志', 'Logs'))
         if hasattr(self, 'b_github'):
             self.b_github.configure(text=self._t('去 GitHub 反馈问题', 'Report on GitHub'))
+        if hasattr(self, 'w_check_update'):
+            self.w_check_update.configure(text=self._t('检查更新', 'Check updates'))
+        if hasattr(self, 'w_adherent_btn'):
+            self.w_adherent_btn.configure(text=self._t('分位选择…', 'Per-slot…'))
         self.b_reload.configure(text=self.t('reload'))
         self.b_oodle.configure(text=self.t('oodle'))
 
@@ -712,11 +720,16 @@ class App:
         self.w_title = tk.Label(h, text=self.t('title'), bg=BG, fg=ACCENT,
                                 font=(FONT_FAMILY, FONT_SIZE + 5, 'bold'))
         self.w_title.pack(side='left')
-        self.w_sub = tk.Label(h, text=self.t('sub'), bg=BG, fg=MUTED, font=(FONT_FAMILY, 9))
-        self.w_sub.pack(side='left', padx=(10, 0), pady=(7, 0))
         self.w_version = tk.Label(h, text='v' + TOOL_VERSION, bg=BG, fg=GOLD,
                                   font=(FONT_FAMILY, 9))
         self.w_version.pack(side='left', padx=(8, 0), pady=(8, 0))
+        self.w_check_update = tk.Button(h, text=self._t('检查更新', 'Check updates'),
+                                        command=self.check_updates, bd=0,
+                                        bg=CARD, fg=GOLD, activebackground=LINE,
+                                        activeforeground=GOLD,
+                                        font=(FONT_FAMILY, 9), padx=8, pady=1,
+                                        cursor='hand2')
+        self.w_check_update.pack(side='left', padx=(6, 0), pady=(6, 0))
         self.lang_btn = tk.Button(h, text=self.t('lang_btn'), command=self.toggle_lang, bd=0,
                                   bg=CARD, fg=GOLD, activebackground=LINE, activeforeground=GOLD,
                                   font=(FONT_FAMILY, 9, 'bold'), padx=10, pady=2, cursor='hand2')
@@ -768,7 +781,145 @@ class App:
             if not hasattr(self, 'by_label'):
                 self.by_label = {}
             self._refresh_variants(self.rows[-1])
+            if title == 'adherents':
+                # 「三位信徒」分位选择：默认闭合（= 三位统一用下拉里的模型）
+                row = self.rows[-1]
+                row['picks'] = None
+                self.w_adherent_btn = tk.Button(
+                    grid, text=self._t('分位选择…', 'Per-slot…'),
+                    command=lambda r=row: self.open_adherent_picks(r),
+                    bd=0, bg=CARD2, fg=GOLD, activebackground=LINE,
+                    activeforeground=GOLD, font=(FONT_FAMILY, 8),
+                    padx=8, pady=1, cursor='hand2')
+                self.w_adherent_btn.grid(row=i + 1, column=3, padx=(0, 12),
+                                         pady=7, sticky='w')
 
+
+    # ---------- 三位信徒 · 分位选择 ----------
+    def _resolve_pick(self, label, variant_label=None):
+        """把下拉里的显示名变成 {'model','params','label'}；空选择返回 None。"""
+        label = (label or '').strip()
+        if not label or label in (self._t('（不出怪）', '(none)'), self._t('不出怪', '(none)')):
+            return None
+        entry = self.by_label.get(label) or self.by_model.get(
+            self.label_to_model.get(label, ''), {})
+        model = entry.get('model') or self.label_to_model.get(label)
+        if not model:
+            return None
+        params = entry.get('params')
+        variants = entry.get('variants') or []
+        if variants:
+            want = variant_label or self._variant_label(variants[0])
+            hit = (next((x for x in variants if self._variant_label(x) == want), None)
+                   or next((x for x in variants if x.get('name') == want), variants[0]))
+            params = hit.get('params')
+        if not params:
+            params = dict(self.by_model['c6000']['params'])   # 与主流程一致：无参数借尼柯
+        return {'label': label, 'model': model, 'params': params}
+
+    def _refresh_pick_variants(self, m, v):
+        """分位对话框里：模型变了就刷新变体下拉。"""
+        entry = self.by_label.get(m.get()) or {}
+        vs = entry.get('variants') or []
+        names = [self._variant_label(x) for x in vs] or [self.t('variant_default')]
+        v.configure(values=names)
+        if v.get() not in names:
+            v.set(names[0])
+
+    def open_adherent_picks(self, row):
+        """对话框：给「三位信徒」的 3 个位置分别选模型（可留空 = 这一位不出怪）。"""
+        top = tk.Toplevel(self.root)
+        top.title(self._t('信徒三位 · 分位选择', 'Adherents · per slot'))
+        top.configure(bg=BG)
+        top.transient(self.root)
+        top.resizable(False, False)
+
+        head = tk.Label(top, bg=BG, fg=MUTED, justify='left',
+                        font=(FONT_FAMILY, 9),
+                        text=self._t(
+                            '游戏里「信徒」一次刷 3 个。这里可以给每一位单独选模型；\n'
+                            '选「（不出怪）」的那一位会变成隐形假人。',
+                            'The Adherent target spawns 3 at once. Pick a model per slot;\n'
+                            '"(none)" turns that slot into an invisible dummy.'))
+        head.pack(anchor='w', padx=16, pady=(12, 6))
+
+        rows = []
+        picks = row.get('picks') or [None, None, None]
+        for k in range(3):
+            fr = tk.Frame(top, bg=BG)
+            fr.pack(fill='x', padx=16, pady=5)
+            tk.Label(fr, text=self._t(f'第 {k + 1} 位', f'Slot {k + 1}'), bg=BG,
+                     fg=TEXT, width=8, anchor='w',
+                     font=(FONT_FAMILY, 9, 'bold')).pack(side='left')
+            none_label = self._t('（不出怪）', '(none)')
+            m = ttk.Combobox(fr, values=[none_label] + self.labels,
+                             width=38, state='readonly')
+            m.pack(side='left', padx=(4, 6))
+            v = ttk.Combobox(fr, values=[self.t('variant_default')],
+                             width=18, state='readonly')
+            v.pack(side='left')
+
+            cur = picks[k] if k < len(picks) else None
+            if isinstance(cur, dict):
+                # 切过语言后 label 会失效，优先按 model 号在新列表里找
+                want = cur.get('model') or ''
+                hit = next((lb for lb in self.labels if lb.startswith(want + '  ')), None)
+                if hit:
+                    m.set(hit)
+                elif cur.get('label') in self.labels:
+                    m.set(cur['label'])
+                elif k == 0:
+                    m.set(row['model'].get())
+                else:
+                    m.set(none_label)
+            elif k == 0:
+                m.set(row['model'].get())
+            else:
+                m.set(none_label if (picks and picks[k] is None) else self.labels[0])
+            m.bind('<<ComboboxSelected>>',
+                   lambda e, m=m, v=v: self._refresh_pick_variants(m, v))
+            self._refresh_pick_variants(m, v)
+            rows.append((m, v))
+
+        def apply():
+            chosen = []
+            for m, v in rows:
+                chosen.append(self._resolve_pick(m.get(), v.get()))
+            if all(x is None for x in chosen):
+                messagebox.showwarning(
+                    self._t('分位选择', 'Per slot'),
+                    self._t('三位都选了「不出怪」，那就没有靶了。', 'All three slots are "(none)" — nothing to spawn.'))
+                return
+            row['picks'] = chosen
+            first = next((x for x in chosen if x), None)
+            if first:                       # 主下拉同步成第 1 位，兼容原有逻辑/日志
+                row['model'].set(first['label'])
+                try:
+                    self._refresh_variants(row)
+                except Exception:
+                    pass
+            names = [x['label'].split('  ')[0] if x else '—' for x in chosen]
+            self.log(self._t('三位信徒：', 'Adherents: ') + ' / '.join(names), 'ok')
+            top.destroy()
+
+        def clear():
+            row['picks'] = None
+            self.log(self._t('三位信徒：恢复为三位统一', 'Adherents: back to one-for-all'), 'muted')
+            top.destroy()
+
+        btns = tk.Frame(top, bg=BG)
+        btns.pack(fill='x', padx=16, pady=(10, 14))
+        ttk.Button(btns, text=self._t('确定', 'OK'), command=apply,
+                   style='Primary.TButton').pack(side='right')
+        tk.Button(btns, text=self._t('取消', 'Cancel'), command=top.destroy,
+                  bd=0, bg=CARD, fg=TEXT, activebackground=LINE,
+                  font=(FONT_FAMILY, 9), padx=10, pady=2,
+                  cursor='hand2').pack(side='right', padx=(0, 8))
+        tk.Button(btns, text=self._t('恢复统一选择', 'Reset to one-for-all'),
+                  command=clear, bd=0, bg=CARD2, fg=MUTED, activebackground=LINE,
+                  font=(FONT_FAMILY, 8), padx=8, pady=1,
+                  cursor='hand2').pack(side='left')
+        top.grab_set()
 
     def _variant_label(self, variant):
         """变体在下拉里显示的名字：英文模式优先 name_en（官方英文），没有就退回中文名。"""
@@ -798,6 +949,7 @@ class App:
         self.b_reload.pack(side='left', padx=8)
         self.b_oodle = ttk.Button(bar, text=self.t('oodle'), command=self.pick_oodle)
         self.b_oodle.pack(side='left', padx=(8, 0))
+        tk.Frame(self.root, bg=BG, height=6).pack(fill='x')
 
         self._refresh_ui_state()
 
@@ -1117,6 +1269,143 @@ class App:
             return base + '/new'
         return base + '/issues/new'
 
+    # ---------- 检查更新（GitHub Releases / Tags） ----------
+    def _repo_slug(self, ask=False):
+        """从 github.txt 里认出 owner/repo；没有就（可选）问用户填一次。"""
+        import re
+        cfg = HERE / 'github.txt'
+        base = cfg.read_text(encoding='utf-8').strip() if cfg.exists() else ''
+        if not base and ask:
+            from tkinter import simpledialog
+            base = (simpledialog.askstring(
+                self._t('作者 GitHub 地址', 'Author GitHub URL'),
+                self._t('填作者仓库地址（只需填一次），例如：\nhttps://github.com/用户名/仓库名',
+                        'Enter the repo URL once, e.g.\nhttps://github.com/user/repo'),
+                parent=self.root) or '').strip()
+            if base:
+                cfg.write_text(base.rstrip('/'), encoding='utf-8')
+        if not base:
+            return None
+        m = re.search(r'github\.com[/:]([^/\s]+)/([^/\s#?]+)', base)
+        if not m:
+            return None
+        return m.group(1) + '/' + m.group(2).removesuffix('.git')
+
+    @staticmethod
+    def _ver_tuple(text):
+        """把 'v1.5' / 'release 1.5.2' 之类的标签变成可比较的元组。"""
+        import re
+        nums = re.findall(r'\d+', str(text or ''))
+        return tuple(int(x) for x in nums[:4]) if nums else None
+
+    def check_updates(self, silent=False):
+        """后台线程去 GitHub 查最新版本；结果经队列回到主线程（不跨线程碰 Tk）。"""
+        import queue
+
+        q = queue.Queue()
+        self._update_queue = q
+
+        def worker():
+            try:
+                import urllib.request
+                slug = self._repo_slug(ask=not silent)
+                if not slug:
+                    q.put(('no_repo', None))
+                    return
+                headers = {'User-Agent': 'DuskTrainingTool/%s' % TOOL_VERSION,
+                           'Accept': 'application/vnd.github+json'}
+                data, last_err = None, None
+                for url in ('https://api.github.com/repos/%s/releases/latest' % slug,
+                            'https://api.github.com/repos/%s/tags' % slug):
+                    try:
+                        req = urllib.request.Request(url, headers=headers)
+                        with urllib.request.urlopen(req, timeout=8) as resp:
+                            data = json.loads(resp.read().decode('utf-8', 'replace'))
+                        break
+                    except Exception as exc:            # 404 / 断网 / 限流
+                        last_err = exc
+                        data = None
+                if data is None:
+                    q.put(('network', str(last_err)))
+                    return
+                if isinstance(data, list):              # /tags 兜底
+                    if not data:
+                        q.put(('none', None))
+                        return
+                    data = {'tag_name': data[0].get('name', ''), 'html_url': None, 'body': ''}
+                tag = data.get('tag_name') or data.get('name') or ''
+                new_v = self._ver_tuple(tag)
+                cur_v = self._ver_tuple(TOOL_VERSION)
+                newer = bool(new_v and cur_v and new_v > cur_v)
+                q.put(('newer' if newer else 'latest',
+                       {'tag': tag, 'url': data.get('html_url'),
+                        'notes': (data.get('body') or '').strip()[:1500]}))
+            except Exception as exc:                     # 线程里绝不能抛出
+                q.put(('network', str(exc)))
+            finally:
+                q.put((None, None))                      # 哨兵：告诉主线程轮询结束
+
+        self.log(self._t('正在检查更新…', 'Checking for updates…'), 'muted')
+        threading.Thread(target=worker, daemon=True, name='dusk-update-check').start()
+        self.root.after(150, self._poll_updates)
+
+    def _poll_updates(self):
+        """主线程轮询队列（Tk 只能在主线程操作）。"""
+        import queue
+        q = getattr(self, '_update_queue', None)
+        if q is None:
+            return
+        try:
+            while True:
+                kind, payload = q.get_nowait()
+                if kind is None:
+                    self._update_queue = None
+                    return
+                self._update_result(kind, payload)
+        except queue.Empty:
+            pass
+        self.root.after(200, self._poll_updates)
+
+    def _update_result(self, kind, payload):
+        """check_updates 的回调（已在 UI 线程）。"""
+        if kind == 'no_repo':
+            messagebox.showinfo(
+                self._t('没有配置仓库地址', 'No repository configured'),
+                self._t('还没有填作者仓库地址。\n点「去 GitHub 反馈问题」时会让你填一次，\n'
+                        '或者直接编辑工具目录下的 github.txt。',
+                        'No repo URL yet. Fill it in the feedback dialog or in github.txt.'))
+            return
+        if kind == 'network':
+            self.log(self._t('检查更新失败：', 'Update check failed: ') + str(payload), 'err')
+            messagebox.showwarning(
+                self._t('检查更新失败', 'Update check failed'),
+                self._t('连不上 GitHub 或仓库地址不对：\n', 'Cannot reach GitHub / bad repo: \n')
+                + str(payload)[:300])
+            return
+        if kind == 'none':
+            messagebox.showinfo(self._t('检查更新', 'Check updates'),
+                                self._t('仓库里还没有发布版本。', 'The repo has no releases yet.'))
+            return
+        tag = (payload or {}).get('tag') or ''
+        url = (payload or {}).get('url') or ''
+        notes = (payload or {}).get('notes') or ''
+        if kind == 'latest':
+            self.log(self._t('已是最新版本 v', 'Already up to date: v') + TOOL_VERSION, 'ok')
+            messagebox.showinfo(self._t('检查更新', 'Check updates'),
+                                self._t('已是最新版本：v', 'Already on the latest: v')
+                                + TOOL_VERSION + (f'\n（远端：{tag}）' if tag else ''))
+            return
+        self.log(self._t('发现新版本：', 'New version: ') + tag, 'ok')
+        text = self._t('发现新版本：', 'New version: ') + (tag or '?') + \
+               self._t('（当前 v%s）' % TOOL_VERSION, ' (current v%s)' % TOOL_VERSION)
+        if notes:
+            text += '\n\n' + notes
+        if messagebox.askyesno(self._t('发现新版本', 'Update available'),
+                               text + self._t('\n\n要打开下载页吗？', '\n\nOpen the download page?')):
+            target = url or ('https://github.com/' + (self._repo_slug() or '') + '/releases')
+            import webbrowser
+            webbrowser.open(target)
+
     def feedback_github(self):
         import urllib.parse
         import webbrowser
@@ -1274,7 +1563,19 @@ class App:
 
     def apply_filter(self):
         q = self.search_var.get().strip().lower()
-        vals = [lb for lb in self.labels if not q or q in lb.lower()] or self.labels
+
+        def match(lb):
+            if not q:
+                return True
+            if q in lb.lower():
+                return True
+            entry = self.by_label.get(lb) or {}
+            # 也支持按表格里的内部名 / 部件名搜索（黄血非玩家角色模型细节相关.xlsx）
+            hay = ' '.join(str(entry.get(k) or '') for k in
+                           ('internal', 'cn_internal', 'parts')).lower()
+            return q in hay
+
+        vals = [lb for lb in self.labels if match(lb)] or self.labels
         for row in self.rows:
             row['model'].configure(values=vals)
             if row['model'].get() not in vals:
@@ -1290,6 +1591,16 @@ class App:
             tag = tags.get(c.get('kind'), '')
             mark = '' if (c.get('params') or c.get('variants')) else (
                 '  (no params)' if self.lang == 'en' else '  （无参数）')
+            if c.get('verified'):
+                mark += '  ✓已验证' if self.lang != 'en' else '  ✓verified'
+            elif c.get('experimental'):
+                warn = c.get('warn_en') if self.lang == 'en' else c.get('warn_cn')
+                mark += '  ⚠' + (warn or ('experimental' if self.lang == 'en' else '实验'))
+            elif c.get('status') == 'untested':
+                mark += '  ❓未验证' if self.lang != 'en' else '  ❓untested'
+            elif c.get('no_asset'):
+                warn = c.get('warn_en') if self.lang == 'en' else c.get('warn_cn')
+                mark += '  ⚠' + (warn or ('no asset' if self.lang == 'en' else '缺资源'))
             self.labels.append(f"{c['model']}  {tag}{name}{mark}")
         self.label_to_model = {lb: lb.split('  ')[0] for lb in self.labels}
         for c, lb in zip(self.catalog, self.labels):
@@ -1305,10 +1616,73 @@ class App:
                                   next((lb for lb in self.labels if lb.startswith(cur)), self.labels[0])))
         self.log(f'{self.t("refresh")}：{len(self.labels)}', 'ok')
 
+    def _add_adherent_picks(self, preset, row):
+        """把「三位分别选」写进 preset：3 个模型槽 + 逐部件的模型/参数。
+
+        坑位：一个模型槽被这个池的全部部件共用，所以 3 种怪必须占 3 个槽：
+        槽 1（原 c2000）、槽 3（c2020 空槽）、槽 4（c2030 空槽）。
+        池里 6 个部件 = 两套各 3 个（游戏一次刷 3 个），两套按同样顺序写，
+        这样不管引擎实际用哪一套，出来的都是用户选的三只。
+        """
+        parts = list(row['parts'])
+        groups = [parts[0:3], parts[3:6]] if len(parts) >= 6 else [parts]
+        preset.setdefault('set_model', [])
+        preset.setdefault('set_model_count', [])
+        preset.setdefault('bump_model_count', [])
+        empty_parts = 0
+        for k in range(3):
+            pick = row['picks'][k] if k < len(row.get('picks') or []) else None
+            slot = ADHERENT_SLOTS[k]
+            targets = [grp[k] for grp in groups if k < len(grp)]
+            if pick is None:
+                empty_parts += len(targets)
+                for part in targets:
+                    preset['set_model'].append({'part': part,
+                                                'model_slot': ADHERENT_EMPTY_SLOT})
+                    preset['set_params'].append({'part': part,
+                                                 'a': ADHERENT_EMPTY_PARAMS[0],
+                                                 'b': ADHERENT_EMPTY_PARAMS[1],
+                                                 'c': '0xffffffff'})
+                print(f'  信徒第 {k + 1} 位：不出怪（隐形假人 c1000）')
+                continue
+            preset['rename_model_slots'].append({'slot': slot, 'model': pick['model']})
+            preset['set_model_count'].append({'slot': slot, 'count': len(targets)})
+            params = pick['params']
+            for part in targets:
+                preset['set_model'].append({'part': part, 'model_slot': slot})
+                preset['set_params'].append({'part': part,
+                                             'a': params['a'], 'b': params['b'],
+                                             'c': '0xffffffff', 'd': params['d']})
+            print(f"  信徒第 {k + 1} 位：{pick['model']}（槽 {slot}）→ "
+                  + ', '.join(targets))
+        if empty_parts:
+            # 隐形假人 c1000 被多引用了 empty_parts 次，计数要跟着加
+            preset['bump_model_count'].append({'slot': ADHERENT_EMPTY_SLOT,
+                                              'delta': empty_parts})
+
+    def _fallback_params(self):
+        """给"没有任何参数"的条目借一套能用的参数（优先 c6000）。"""
+        donor = self.by_model.get('c6000') or {}
+        if donor.get('params'):
+            return donor['params']
+        for v in donor.get('variants') or []:
+            if v.get('params'):
+                return v['params']
+        for c in self.catalog:
+            if c.get('params'):
+                return c['params']
+            for v in c.get('variants') or []:
+                if v.get('params'):
+                    return v['params']
+        return {'a': '0x3938700', 'b': '0x3938700', 'd': '0x904'}   # 尼柯基础参数
+
     def build_preset(self):
         preset = {'map': 'm80_00_00_00', 'base': 'orig', 'bosses': [],
                   'rename_model_slots': [], 'set_params': []}
         for row in self.rows:
+            if row.get('title') == 'adherents' and row.get('picks'):
+                self._add_adherent_picks(preset, row)
+                continue
             label = row['model'].get()
             entry = self.by_label.get(label) or self.by_model.get(
                 self.label_to_model.get(label, ''), {})
@@ -1322,7 +1696,8 @@ class App:
                 params = hit.get('params')
                 self.log(self.t('variant_pick').format(model=model, name=hit['name']), 'muted')
             if not params:
-                params = dict(self.by_model['c6000']['params'])
+                # 兜底借参数：c6000 的 params 可能在 variants 里（v1.5 加的实验条目没有参数）
+                params = dict(self._fallback_params())
                 self.log(self.t('no_params_borrow').format(model=model), 'muted')
             preset['rename_model_slots'].append({'slot': row['slot'], 'model': model})
             for part in row['parts']:
@@ -1973,6 +2348,14 @@ class App:
 
 
 if __name__ == '__main__':
+    # 启动前自动打一份源码快照（保留最近 10 份；1 小时节流；失败不影响启动）
+    try:
+        import sys as _sys
+        _sys.path.insert(0, r'C:\Users\a\Downloads\dusk_exp\备份')
+        import autobackup as _ab
+        _ab.run_all()
+    except Exception:
+        pass
     set_console_title(APP_TITLE)
     enable_dpi()
     root = tk.Tk()

@@ -126,6 +126,17 @@ def build(preset, prof, out_dir):
     for rm in preset.get('rename_model_slots', []):
         rename_model_entry(raw, table_base, rm['slot'], rm['model'])
         print(f"  rename 模型表[{rm['slot']}] -> {rm['model']}")
+    # 模型引用计数（模型表项 +0x18）：借用空槽（c2020/c2030，原 count=0）时必须补，
+    # 否则预加载/引用统计对不上。set_* 直接置值，bump_* 在当前值上加增量。
+    for sc in preset.get('set_model_count', []):
+        off_c = table_base + int(sc['slot']) * 0x48 + 0x18
+        struct.pack_into('<I', raw, off_c, int(sc['count']))
+        print(f"  model_count[{sc['slot']}] = {sc['count']}")
+    for sb in preset.get('bump_model_count', []):
+        off_c = table_base + int(sb['slot']) * 0x48 + 0x18
+        cur = struct.unpack_from('<I', raw, off_c)[0]
+        struct.pack_into('<I', raw, off_c, cur + int(sb['delta']))
+        print(f"  model_count[{sb['slot']}] {cur} + {sb['delta']} = {cur + int(sb['delta'])}")
     used = {b['part'] for b in preset['bosses']}
     for sp in preset.get('set_params', []):
         pos, rec = PLACED.get(sp['part']) or find_part(raw, sp['part'])
